@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>“鸡”战僵尸 · 角色预览</title>
+<style>
+:root{color-scheme:dark;font-family:"Microsoft YaHei UI",sans-serif;background:#101525;color:#edf4f9}
+body{max-width:700px;margin:32px auto;padding:0 16px}
+h1{font-size:1.7rem;margin:0 0 8px}h2{font-size:1.1rem;color:#ffdb77}
+p,figcaption{color:#a8b9c9}a{color:#85e9ff}
+.poses{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px}
+figure{margin:0;display:grid;justify-items:center;padding:10px;background:#172033;border:1px solid #354662}
+canvas{width:var(--preview-width);max-width:100%;height:auto;display:block;image-rendering:pixelated;background:#19253a}
+figcaption{margin-top:6px;font-size:.9rem}
+section+section{margin-top:20px}
+</style><link rel="stylesheet" href="界面.css">
+</head>
+<body>
+<h1>角色预览</h1>
+<p>下方使用游戏的 960 像素逻辑画幅比例。<a href="index.html">打开游戏</a></p>
+<main id="forms"></main>
+<script src="素材库/角色/电系/尼奥.js"></script>
+<script>
+'use strict';
+const neo=window.NEO;
+const forms=document.getElementById('forms');
+const previews=neo.sprites.flatMap((sprite,level)=>sprite?[{sprite,level,ultimate:0}]:[]);
+previews.splice(1,0,{sprite:neo.sprites[0],level:0,ultimate:0,element:'fire'});
+previews.push({sprite:neo.ultimateSprite,level:neo.forms.length-1,ultimate:neo.ultimate.duration});
+for(const {sprite,level,ultimate,element} of previews){
+  const form=neo.forms[level];
+  const section=document.createElement('section');
+  const heading=document.createElement('h2');
+  heading.textContent=element==='fire'?'绯羽 · 火纹小黄鸡':ultimate?neo.ultimate.name:form.name;
+  const poses=document.createElement('div');
+  poses.className='poses';
+  const width=Math.max(208,Math.ceil(sprite.width*form.size/2)*2+16);
+  const height=Math.max(140,Math.ceil(sprite.height*form.size/2)*2+20);
+  const floor=height-10;
+  const flying=sprite.action==='flap';
+  const posesToRender=flying
+    ? [['飞行 · 上扬翼','',0,0],['飞行 · 下拍翼','',0,.13]]
+    : [['待机','',0,0]];
+  if(sprite.action==='j'){
+    const label=element==='fire'?'啄击姿势':level===0?'J · 连击':'J · 啄击';
+    posesToRender.push([label,'j',.09,0]);
+  }
+  if(sprite.action==='u'){
+    posesToRender.push(['J · 雷击拳','punch',neo.punchDuration*.55,0],['U · 抬手发射','u',.09,0]);
+    if(!ultimate)posesToRender.push(['奔跑 · 跨步','run',0,0],['奔跑 · 收脚','run',0,neo.runCycle*.65]);
+  }
+  for(const [label,pose,anim,clock] of posesToRender){
+    const figure=document.createElement('figure');
+    const canvas=document.createElement('canvas');
+    const caption=document.createElement('figcaption');
+    canvas.width=width/2;
+    canvas.height=height/2;
+    canvas.style.setProperty('--preview-width',width+'px');
+    canvas.setAttribute('aria-label',heading.textContent+' '+label);
+    caption.textContent=label;
+    figure.append(canvas,caption);
+    poses.append(figure);
+    const c=canvas.getContext('2d');
+    const render=()=>{
+      c.setTransform(.5,0,0,.5,0,0);
+      c.clearRect(0,0,width,height);
+      c.fillStyle='#334865';
+      c.fillRect(8,floor,width-16,2);
+      neo.draw(c,{level,x:width/2,y:floor,face:1,pose,anim,ultimate,element,flying,jump:0,moving:pose==='run'},clock);
+    };
+    sprite.image.addEventListener('load',render);
+    if(pose==='punch')neo.punchSprites[ultimate?'seraph':'angel'].image.addEventListener('load',render);
+    if(pose==='run')neo.runSprite.image.addEventListener('load',render);
+    render();
+  }
+  section.append(heading,poses);
+  if(element==='fire'){
+    const concept=document.createElement('a');
+    concept.href='素材库/角色/火系/伯德进化设定稿.png';
+    concept.textContent='查看绯羽的四次进化设定稿';
+    const swing=document.createElement('a');
+    swing.href='素材库/角色/火系/绯羽挥扇动作稿.png';
+    swing.textContent='查看火凤精灵挥扇动作稿';
+    section.append(concept,document.createTextNode('　'),swing);
+  }
+  forms.append(section);
+}
+</script>
+</body>
+</html>

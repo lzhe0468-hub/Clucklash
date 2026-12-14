@@ -1,0 +1,6 @@
+/音乐/*.mp4
+Thumbs.db
+Desktop.ini
+.DS_Store
+.env
+.env.*

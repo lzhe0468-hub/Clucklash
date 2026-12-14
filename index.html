@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101525">
+<title>“鸡”战僵尸</title>
+<style>
+:root{color-scheme:dark;--base:#101525;--edge:#354662;--ink:#edf4f9;--dim:#a8b9c9;--cyan:#85e9ff;--gold:#ffdb77;font-family:"Microsoft YaHei UI","PingFang SC",sans-serif;color:var(--ink);background:var(--base)}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 15%,#222a3e,#0d111e 68%);min-height:100vh}button{font:inherit;cursor:pointer;touch-action:manipulation;color:inherit}button:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}[hidden]{display:none!important}
+.app{margin:0 auto;width:min(1280px,100%);padding:0 clamp(7px,2vw,22px) 16px}header{display:flex;justify-content:space-between;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--edge)}.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.08em}.logo{width:27px;height:28px;background:#7febff;clip-path:polygon(56% 0%,90% 0%,66% 39%,88% 39%,23% 100%,45% 52%,21% 52%);filter:drop-shadow(0 0 10px #71d8ff)}.tools{display:flex;align-items:center;gap:7px}.art-link{color:#ffdb77;font-size:.86rem;text-underline-offset:4px}.tools button{padding:6px 10px;border:1px solid var(--edge);background:#1b263b;border-radius:4px;min-height:35px;white-space:nowrap}.tools button:disabled{opacity:.46;cursor:default}
+.stage{width:min(100%,calc((100dvh - 133px) * 1.846));min-width:min(100%,460px);margin:12px auto 8px;aspect-ratio:24/13;position:relative;isolation:isolate;overflow:hidden;border:1px solid #4a5d79;background:#171f34;box-shadow:0 12px 56px #05060ba1}
+canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+.layer{position:absolute;inset:0;display:grid;align-items:center;padding:clamp(12px,5vw,66px);background:linear-gradient(90deg,#0b101fed 0%,#0b101fb8 45%,#10172922 100%);overflow:auto}
+.panel{max-width:465px}.panel h1,.panel h2{margin:0 0 9px;font:900 clamp(1.6rem,6vw,4.5rem)/1.08 "Microsoft YaHei UI",sans-serif;letter-spacing:.06em;text-shadow:3px 4px #111929}.panel h2{font-size:clamp(1.3rem,4vw,3rem)}.panel p{margin:8px 0 14px;color:#d0ddeb;line-height:1.55}.role{display:inline-block;font-size:.83rem;letter-spacing:.08em;color:var(--gold);margin-bottom:9px}.primary{background:#ffdb77;color:#231e2f;border:1px solid #ffea9e;padding:8px 18px;font-weight:800;min-height:38px;box-shadow:3px 3px #a86a4d}.primary:hover{background:#ffe7a3}.secondary{border:1px solid #5980a0;background:#17253d;padding:8px 14px;min-height:38px;margin-left:7px}
+.hud{pointer-events:none;position:absolute;inset:10px 10px auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 10px;font-weight:700;font-size:.83rem;text-shadow:0 1px 4px #050814}.status{display:grid;gap:4px;width:min(290px,100%)}.name{color:var(--gold)}.bar{display:block;height:7px;border:1px solid #dceafa55;background:#151623;border-radius:2px;overflow:hidden}.bar i{height:100%;display:block;transform-origin:left}.hp i{background:#fa786e}.xp i{background:#76ddff}.wave{text-align:right;color:#e0effa}.boss{grid-column:1/-1;justify-self:center;width:min(55%,370px);text-align:center;color:#ffc98a}.boss .bar i{background:#ef8d70}.notice{position:absolute;top:24%;left:50%;transform:translateX(-50%);width:max-content;max-width:93%;text-align:center;pointer-events:none;background:#10182cf1;color:#ffe9b1;border:1px solid #79baca8c;padding:5px 10px;border-radius:3px;font-size:.84rem}
+.controls{width:min(100%,calc((100dvh - 133px) * 1.846));min-width:min(100%,460px);margin:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px}.legend{display:flex;flex-wrap:wrap;gap:4px 9px;color:var(--dim);line-height:1.4;font-size:.78rem;margin:0}.legend b{color:var(--cyan)}.skills{display:flex;flex-wrap:wrap;justify-content:end;gap:4px}.skills button,.pad button{background:#1a253c;border:1px solid #49647e;border-radius:3px;padding:4px 6px;font-size:.77rem;line-height:1.25;min-height:34px;white-space:nowrap}.skills button b{color:var(--gold);margin-right:3px}.skills button[data-busy=true]{opacity:.58}.skills button:active,.pad button:active{background:#344e63}.pad{display:none}
+@media(pointer:coarse){.legend{display:none}.controls{grid-template-columns:auto minmax(0,1fr)}.pad{display:grid;grid-template-columns:repeat(3,32px);gap:3px}.pad button:first-child{grid-column:2}.pad button:nth-child(2){grid-column:1}.pad button,.skills button{min-height:34px}.skills button{min-width:48px}}
+@media(max-width:600px){.stage,.controls{width:100%;min-width:0}.layer{padding:8px 12px}.panel p{font-size:.76rem;margin:5px 0 8px}.role{font-size:.67rem;margin-bottom:4px}.primary,.secondary{min-height:32px;padding:5px 9px;font-size:.82rem}.hud{inset:4px 6px auto;font-size:.64rem}.bar{height:5px}.status{gap:2px}.notice{font-size:.70rem;padding:3px 5px}.controls{grid-template-columns:1fr}.skills{justify-content:start}.pad{display:grid;grid-template-columns:repeat(4,33px);gap:3px}.pad button:first-child,.pad button:nth-child(2){grid-column:auto}}
+/* Pixel-cut panels use the same cool shadows and warm highlights as the street. */
+.stage[data-mode="title"]{min-height:372px}
+.stage[data-mode="select"]{min-height:332px}
+.menu-screen,.select-screen{position:absolute;inset:0;display:grid;overflow:auto}
+.menu-screen{place-items:center;background:#090f21a3;padding:16px}
+.menu-content{text-align:center;width:min(100%,270px)}
+.menu-content h1{margin:0 0 18px;font-size:clamp(1.75rem,5vw,3.2rem);color:#ffe2a2;text-shadow:3px 4px #34213a;letter-spacing:.07em;line-height:1.15;white-space:nowrap;margin-inline:-30px}
+.mode-buttons{display:grid;gap:8px}
+.mode-button{border:2px solid #746449;background:#202639;box-shadow:3px 3px #080d17,inset 0 0 0 2px #141927;padding:7px 12px;min-height:40px;font-weight:800;color:#fbe3a8}
+.mode-button:hover:not(:disabled){background:#ffe0a0;color:#211a2c}
+.mode-button:disabled{color:#9da7b8;border-color:#4b5265;cursor:default}
+.mode-button small{margin-left:10px;font-size:.67rem;font-weight:400}
+.select-screen{
+  padding:clamp(12px,3vw,28px);align-content:center;
+  background:linear-gradient(180deg,#14243c33 0%,#111b3066 56%,#11182bb3 100%);
+}
+.selection-layout > div:first-child{
+  padding:clamp(10px,2vw,19px);position:relative;border:1px solid #9bbbd85c;
+  background:
+    repeating-linear-gradient(0deg,transparent 0 5px,#c3ddf409 5px 6px),
+    linear-gradient(120deg,#101c32de,#172740ad);
+  box-shadow:3px 3px #0a142874,inset 0 2px #bedaef24;
+}
+.selection-layout > div:first-child::before,.selection-layout > div:first-child::after{
+  content:"";position:absolute;width:13px;height:10px;pointer-events:none;
+}
+.selection-layout > div:first-child::before{top:-1px;left:-1px;border-top:2px solid #9fbed6;border-left:2px solid #9fbed6}
+.selection-layout > div:first-child::after{bottom:-1px;right:-1px;border-bottom:2px solid #9fbed6;border-right:2px solid #9fbed6}
+.selection-layout{width:min(100%,760px);margin:auto;display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);gap:clamp(16px,4vw,40px);align-items:center}
+.select-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.select-heading h2{font-size:clamp(1rem,2.6vw,1.6rem);margin:0;color:#ffe2a2}
+.select-heading button{background:#202a3e;border:1px solid #515971;padding:4px 8px;font-size:.76rem}
+.honeycomb{--cell:clamp(43px,7vw,81px);display:grid;justify-items:center;gap:0}
+.hex-row{display:flex;gap:5px}
+.hex-row+.hex-row{margin-top:calc(var(--cell) * -.22)}
+.partner{width:var(--cell);height:calc(var(--cell) * 1.12);border:0;background:#5f6c83;position:relative;display:grid;place-items:center;padding:0;clip-path:polygon(42% 0,58% 0,58% 5%,68% 5%,68% 10%,78% 10%,78% 15%,88% 15%,88% 20%,100% 20%,100% 80%,88% 80%,88% 85%,78% 85%,78% 90%,68% 90%,68% 95%,58% 95%,58% 100%,42% 100%,42% 95%,32% 95%,32% 90%,22% 90%,22% 85%,12% 85%,12% 80%,0 80%,0 20%,12% 20%,12% 15%,22% 15%,22% 10%,32% 10%,32% 5%,42% 5%)}
+.partner::before{content:"";position:absolute;inset:3px;background:#212d44;clip-path:inherit}
+.partner[data-portrait=""]::before{background:#08090e}
+.partner:hover,.partner:focus-visible,.partner[aria-pressed="true"]{background:var(--accent)}
+.partner[aria-pressed="true"]::before{box-shadow:inset 0 0 0 6px #ffffff14}
+.element-symbol{width:39px;height:39px;position:relative;display:block;background-image:url("素材库/角色/元素图标.png");background-size:273px 39px;background-repeat:no-repeat;image-rendering:pixelated;background-position:calc(-39px * var(--index)) 0}
+.selection-card{border:2px solid #424f67;border-top-color:var(--accent,#85e9ff);background:linear-gradient(155deg,#25374be8,#162033df);box-shadow:4px 4px #0b0f18a3;padding:clamp(10px,2.3vw,20px);display:grid;gap:8px}
+.selection-identity{display:flex;gap:12px;align-items:center}
+.selection-portrait{width:65px;height:65px;object-fit:contain;image-rendering:pixelated;background:#101625;border:1px solid #45536d;padding:5px}
+.selection-card h3{margin:1px 0 0;font-size:clamp(1.1rem,2.8vw,1.65rem)}
+.selection-card p{margin:0;color:#c3cfdf;font-size:.82rem;line-height:1.45}
+.selection-card button{justify-self:start}
+.selection-card button:disabled{background:#353d4c;border-color:#576173;color:#c6ccda;box-shadow:none;cursor:default}
+@media(max-width:540px){.stage[data-mode="select"]{min-height:385px}.selection-layout{grid-template-columns:1fr;max-width:340px;gap:10px}.select-heading{margin-bottom:6px}.honeycomb{--cell:52px}.selection-portrait{width:44px;height:44px}}
+.hud[data-coop="true"]{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.hud[data-coop="true"] .wave{text-align:center;max-width:24ch}
+.partner-status{justify-self:end;text-align:right}
+@media(max-width:600px){
+  .hud[data-coop="true"]{gap:4px 6px}
+  .hud[data-coop="true"] .wave{max-width:13ch}
+}
+
+.menu-screen{background:linear-gradient(180deg,#0b142660,#0b1127dd);padding:20px 12px 54px}
+.menu-content{width:min(100%,650px)}
+.menu-content h1{margin-inline:0;margin-bottom:22px}
+.mode-buttons{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.mode-button{grid-column:span 2;min-height:55px;border-color:#8f7448;background:linear-gradient(#29374f,#192238)}
+.mode-button:nth-child(4){grid-column:2/span 2}
+.mode-button:nth-child(5){grid-column:4/span 2}
+.mode-button small{display:block;margin:3px 0 0}
+.home-tools{position:absolute;left:16px;bottom:14px;display:flex;gap:8px}
+.home-tools button,.archive button,.archive a{border:1px solid #687994;background:#19243a;color:#e2ecf9;padding:7px 11px;text-decoration:none}
+.home-tools button:hover,.archive button:hover:not(:disabled),.archive a:hover,.archive button[aria-pressed=true]{border-color:#e1b775;color:#ffe0a5;background:#33415a}
+.archive{position:absolute;inset:0;z-index:5;overflow:auto;padding:clamp(12px,2vw,24px);background:linear-gradient(125deg,#101b31f5,#111a2fcf);color:#e2eaf6}
+.archive h2,.archive h3{margin:0;color:#ffe0a5}
+.archive-head{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:12px}
+.archive-nav,.archive-elements,.archive-stages,.archive-skills{display:flex;flex-wrap:wrap;gap:6px}
+.archive-elements{margin-bottom:12px}
+.archive-elements button{padding:2px;display:grid;justify-items:center;font-size:.7rem;min-width:44px}
+.archive-layout,.map-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:14px;margin-top:12px}
+.archive-card{background:#121e32de;border:1px solid #4b5b75;padding:12px}
+.archive-card p{line-height:1.55;margin:8px 0;color:#c3d4e6}
+.archive-card a{display:inline-block}
+.archive-preview{height:auto;aspect-ratio:540/238;border:1px solid #4a5c74;background:#131f34}
+.archive-stages{margin-top:8px}.archive-stages button,.archive-skills button{padding:4px 6px;font-size:.75rem}
+.archive-skill-list{padding-left:1.2em;margin:8px 0;font-size:.81rem;line-height:1.5}
+.archive-skill-list li+li{margin-top:4px}
+.archive-monsters{width:100%;padding:6px;background:#17243a;color:#e2ecf9;border:1px solid #687994;margin-bottom:10px}
+@media(max-width:600px){.stage[data-archive]{min-height:400px}.mode-button{font-size:.78rem;min-height:43px;padding:4px}.menu-content h1{margin-bottom:12px}.mode-buttons{gap:6px}.archive-layout,.map-grid{grid-template-columns:1fr}.archive-preview{max-height:220px;object-fit:contain}}
+
+
+.archive{--ink:#090f1b;--steel:#415169;--lamp:#e6b870;color:#d7e1e9;background:repeating-linear-gradient(0deg,#121e2b 0 2px,#14212e 2px 4px);scrollbar-color:#465a70 #101a27}
+.archive-head{padding:4px 0 12px;border-bottom:2px solid #35465b}
+.archive-head h2,.archive h3{color:#e7d8b9}.archive-head h2{letter-spacing:.12em;text-shadow:2px 2px #060c17}
+.archive-head h2::before{content:"";display:inline-block;width:6px;height:.75em;margin-right:10px;background:var(--lamp);box-shadow:3px 3px #665637}
+.archive-card{background:#172333;border:1px solid #38495d;border-top-color:#506177;border-radius:0;box-shadow:3px 3px #0c1420;padding:14px}
+.archive-card p{color:#aebdcb}.archive button,.archive a,.archive-monsters{color:#c4d3df;background:#1c2b3c;border:1px solid #425267;border-radius:0;box-shadow:inset 0 1px #52617655,1px 2px #0b1420}
+.archive button:hover:not(:disabled),.archive a:hover{background:#293c50;color:#fff1ce;border-color:#83909c}
+.archive button[aria-pressed=true]{background:#343337;border-color:#b39560;color:#ffe2a2;box-shadow:inset 0 -3px #d6ab66}
+.archive button:focus-visible,.archive a:focus-visible{outline:2px solid #eac98b;outline-offset:2px}
+.archive-elements{gap:4px}.archive-elements button{flex:1;min-width:32px;padding:4px 1px}.archive-elements .element-symbol{transform:scale(.8);margin:-3px}.archive-skill-list{list-style:none;padding:0}.archive-skill-list li{border-bottom:1px solid #2c3b4d;padding:3px 0}
+.archive-preview{border:2px solid #0c1521;outline:1px solid #48596c;background:linear-gradient(#101a2acd,#101c2bbd),url("素材库/场景/夜雨工业街.png") center 52%/cover;image-rendering:pixelated}
+.archive-stages{gap:3px;margin:10px 0}.archive-stages button{flex:1;white-space:nowrap}.archive-skills button{font-family:monospace;min-width:29px}
+.map-grid a{color:#f3d393}.archive[data-theme=monster] .archive-head h2::before{background:#bea49b}
+@media(max-width:600px){.map-grid{grid-template-columns:1fr}.map-grid .archive-card::before{height:74px}.archive-elements button{flex:0 1 auto}}
+</style>
+<link rel="stylesheet" href="界面.css">
+</head>
+<body><main class="app">
+<header><div class="brand"><span class="logo" aria-hidden="true"></span>“鸡”战僵尸</div><div class="tools"><div class="language" role="group" aria-label="语言 / Language"><button type="button" data-lang="zh" lang="zh-CN">中文</button><button type="button" data-lang="en" lang="en">EN</button></div><button id="audio" type="button" aria-pressed="false">声音关</button><button id="pause" type="button" disabled>暂停</button></div></header>
+<section class="stage" id="stage" data-mode="title" aria-label="街区战斗">
+<canvas aria-label="像素街机战斗画面，使用 WASD 移动"></canvas>
+<div id="hud" class="hud" hidden><div class="status"><span class="name" id="form"></span><div class="bar hp" aria-hidden="true"><i id="hp"></i></div><div class="bar xp" aria-hidden="true"><i id="xp"></i></div><span id="progress"></span></div><div class="wave" id="wave"></div>
+<div class="status partner-status" id="partner-health" hidden>
+<span class="name" id="partner-form"></span>
+<div class="bar hp" aria-hidden="true"><i id="partner-hp"></i></div>
+<div class="bar xp" aria-hidden="true"><i id="partner-xp"></i></div>
+<span id="partner-progress"></span>
+</div><div id="boss" class="boss" hidden><span id="boss-name"></span><div class="bar"><i id="boss-hp"></i></div></div></div>
+<div id="notice" class="notice" role="status" hidden></div>
+<section class="menu-screen" id="main-menu" aria-label="主菜单">
+  <div class="menu-content">
+    <h1 class="game-title"><img class="chinese-mark" src="素材库/界面/鸡战僵尸.png" alt="鸡战僵尸"><img class="english-mark" lang="en" src="素材库/界面/Clucklash.png" alt="Clucklash"></h1>
+    <div class="mode-buttons">
+      <button class="mode-button" id="solo" type="button">单人冒险</button>
+      <button class="mode-button" id="duo" type="button">双人冒险</button>
+      <button class="mode-button" type="button" onclick="location.href=gameLocale.link('竞技场.html')">双人战斗</button>
+      <button class="mode-button" id="endless" type="button">无尽模式</button>
+      <button class="mode-button" id="endless-duo" type="button">无尽双人</button>
+    </div>
+  </div>
+  <nav class="home-tools" aria-label="资料">
+    <button id="open-maps" type="button" aria-controls="home-archive">
+      <svg viewBox="0 0 26 22" shape-rendering="crispEdges" aria-hidden="true">
+        <path fill="#081323" d="M0 4h3V3h3V2h4v1h3v1h3V3h3V2h3V1h4v18h-4v1h-3v1h-4v-1h-3v-1H9v-1H7v1H4v1H0z"/>
+        <path fill="#f4d692" d="M2 6h3V5h3V4h1v12H6v1H2zm14 0h3V5h3V4h2v13h-3v1h-3v1h-2z"/>
+        <path fill="#bd8c55" d="M9 4h2v1h3v1h2v13h-1v-1h-3v-1H9z"/>
+        <path fill="#62a69a" d="M2 9h2V8h3V7h2v3H7v2H5v3H2zm14 5h3v-2h5v4h-4v1h-4z"/>
+        <path fill="#584540" d="M6 13h2v1H6zm4-2h2v2h-2zm3 3h2v1h-2zm4-2h2v1h-2z"/>
+        <path fill="#a03931" d="M18 6h5v4h-1v1h-1v1h-1v-1h-1v-1h-1z"/>
+        <path fill="#ff754b" d="M18 6h1V5h3v1h1v3h-5z"/><path fill="#fff5c7" d="M20 6h1v2h-1z"/>
+      </svg>地图
+    </button>
+    <button id="open-catalog" type="button" aria-controls="home-archive">
+      <svg viewBox="0 0 26 22" shape-rendering="crispEdges" aria-hidden="true">
+        <path fill="#081323" d="M0 4h2V2h8v1h3v1h1V3h3V2h7v2h2v16h-9v1H9v-1H0z"/>
+        <path fill="#4c95b2" d="M1 6h24v12h-9v1h-6v-1H1z"/>
+        <path fill="#b88454" d="M2 5h22v12h-8v1h-6v-1H2z"/>
+        <path fill="#ffe5a9" d="M3 3h6v1h2v1h1v11h-2v-1H3zm11 2h2V4h2V3h5v12h-7v1h-2z"/>
+        <path fill="#b38860" d="M5 7h5v1H5zm0 3h5v1H5zm0 2h4v1H5zm11-5h5v1h-5zm0 3h5v1h-5zm0 2h4v1h-4z"/>
+        <path fill="#ed6446" d="M17 3h3v8h-1v-1h-1v1h-1z"/>
+      </svg>图鉴
+    </button>
+  </nav>
+</section>
+<section id="home-archive" class="archive" aria-labelledby="archive-title" hidden>
+  <div class="archive-head"><h2 id="archive-title">地图</h2><button id="archive-back" type="button">返回首页</button></div>
+  <div id="archive-maps" class="map-grid">
+    <article class="archive-card" data-atlas="chapters">
+      <h3>冒险模式地图</h3>
+      <div class="atlas-tiles" role="group" aria-label="章节地图"></div>
+      <div class="atlas-foot"><div aria-live="polite"><strong></strong><small></small></div>
+        <a href="素材库/场景/六章地图设定.html">打开地图与首领</a></div>
+    </article>
+    <article class="archive-card" data-atlas="arenas">
+      <h3>竞技场地图</h3>
+      <div class="atlas-tiles" role="group" aria-label="选择场地"></div>
+      <div class="atlas-foot"><div aria-live="polite"><strong></strong><small>双人战斗</small></div>
+        <a href="竞技场.html">进入双人竞技场</a></div>
+    </article>
+  </div>
+  <div id="archive-catalog" hidden>
+    <div class="archive-picker">
+      <nav class="archive-nav" aria-label="图鉴分类"><button id="archive-chick" type="button">小鸡图鉴</button><button id="archive-monster" type="button">怪物图鉴</button></nav>
+      <div id="archive-elements" class="archive-elements" aria-label="角色元素"></div>
+      <select id="archive-enemy" class="archive-monsters" aria-label="选择怪物" hidden></select>
+    </div>
+    <div class="archive-layout">
+      <div class="archive-card demo-panel">
+        <canvas id="archive-preview" class="archive-preview" width="540" height="238" aria-label="角色和招式动画预览"></canvas>
+        <div id="archive-stages" class="archive-stages" aria-label="进化阶段"></div>
+        <div class="demo-bar"><strong id="archive-playing"></strong><button id="archive-replay" type="button">重播</button><button id="archive-loop" type="button">循环</button></div><div class="demo-track"><div id="archive-meter"></div></div>
+      </div>
+      <div class="archive-card move-panel">
+        <div class="entry-heading"><h3 id="archive-entry"></h3></div><p id="archive-description"></p>
+        <ul id="archive-details" class="archive-skill-list"></ul><div id="archive-skills" class="archive-skills" aria-label="播放技能"></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="select-screen" id="character-select" aria-label="单人冒险选角" hidden>
+  <div class="selection-layout">
+    <div>
+      <div class="select-heading"><h2>选择出战角色</h2><button id="menu-return" type="button">
+        <svg viewBox="0 0 24 22" aria-hidden="true" shape-rendering="crispEdges">
+          <path fill="#081629" d="M0 10h2V8h2V6h2V4h2V2h2V0h4v2h2v2h1V2h5v6h2v6h-3v8H3v-8H0z"/>
+          <path fill="#ffe4a1" d="M5 11l7-6 7 6v9H5z"/>
+          <path fill="#bb7841" d="M5 12h14v2H5zm12-8h3v5h-3z"/>
+          <path fill="#ff9560" d="M1 11h2V9h2V7h2V5h2V3h2V1h2v2h2v2h2v2h2v2h2v2h2v2h-4v-2h-2V9h-2V7h-2V5h-2v2H9v2H7v2H5v2H1z"/>
+          <path fill="#1b3249" d="M10 13h5v7h-5z"/><path fill="#8eeafa" d="M7 14h2v3H7zm9 0h2v3h-2z"/>
+        </svg>主页</button></div>
+      <div id="duet-turn" role="status" hidden></div>
+      <div class="honeycomb" role="group" aria-label="元素角色">
+        <div class="hex-row">
+<button class="partner" type="button" style="--accent:#81dcff;--index:0" data-character="neo" data-element="雷" aria-label="雷系 · 尼奥" aria-pressed="false"><span class="element-symbol" aria-hidden="true"></span></button>
+<button class="partner" type="button" style="--accent:#ff995d;--index:1" data-character="bird" data-element="火" aria-label="火系 · 绯羽" aria-pressed="false"><span class="element-symbol" aria-hidden="true"></span></button>
+<button class="partner" type="button" style="--accent:#caefff;--index:2" data-character="ice" data-element="冰" aria-label="冰系 · 库拉" aria-pressed="false"><span class="element-symbol" aria-hidden="true"></span></button>
+<button class="partner" type="button" style="--accent:#97d9a0;--index:3" data-character="wind" data-element="风" aria-label="风系 · 万迪" aria-pressed="false"><span class="element-symbol" aria-hidden="true"></span></button>
+        </div>
+        <div class="hex-row">
+<button class="partner" type="button" style="--accent:#dcad80;--index:4" data-character="earth" data-element="土" aria-label="土系 · 岩恒" aria-pressed="false"><span class="element-symbol" aria-hidden="true"></span></button>
+<button class="partner" type="button" style="--accent:#fff6ee;--index:5" data-character="yin" data-element="阴阳" aria-label="阴阳系 · 阳明" aria-pressed="false"><span class="element-symbol" aria-hidden="true"></span></button>
+<button class="partner" type="button" style="--accent:#d59bff;--index:6" data-character="force" data-element="力" aria-label="力系 · 灭建国" aria-pressed="false"><span class="element-symbol" aria-hidden="true"></span></button>
+        </div>
+      </div>
+    </div>
+    <button class="duet-card" type="button" hidden></button>
+    <button class="duet-card" type="button" hidden></button>
+    <div class="selection-card" id="selection-card">
+      <div class="selection-identity"><canvas class="selection-portrait" id="selection-portrait" width="96" height="96" aria-hidden="true" hidden></canvas><div aria-live="polite"><h3 id="selection-name"></h3></div></div>
+      <button class="primary" id="selection-play" type="button">开始冒险</button>
+    </div>
+  </div>
+</section>
+<div id="layer" class="layer" hidden><div class="panel">
+<span class="role" id="eyebrow">雷系搭档 · 尼奥</span>
+<h2 id="state" hidden></h2>
+<p id="description">从翅膀上的蓝色闪电认出尼奥。带这只雷纹小黄鸡从农场出发寻找解药源，击退尸群，进化成雷震子。</p>
+<button class="primary" id="play" type="button">开始战斗</button><button class="secondary" id="restart" type="button" hidden>重新开始</button><button class="secondary" id="select-return" type="button" hidden>返回选角</button>
+</div></div>
+</section>
+<footer class="controls" id="controls" hidden>
+<p class="legend"><span><b>WASD</b> 上下左右走位</span><span><b>K → J</b> 跳起后斜向攻击，每跳一次</span><span><b>双击 A / D → J</b> 尼奥初始突刺，进化后雷鞭扫击</span><span><b>L</b> 闪步，岩恒为格挡</span><span><b>L → J</b> 绯羽进化后接火技</span><span><b>空格</b> 飞行形态起降</span><span><b>Esc</b> 暂停</span><span><b>P2</b> 方向键移动 · 主键盘或小键盘 1–6 技能 · 0 起降</span></p>
+<p class="legend" id="might-help" hidden><span><b>WASD</b> 上下左右走位</span><span><b>K → J</b> 坠星肘</span><span><b>AA / DD → J</b> 破阵拳</span><span><b>J</b> 近身命中积攒拳劲</span><span><b>I</b> 崩拳 / 现实宝石 / 响指湮灭</span><span><b>Esc</b> 暂停</span><span><b>P2</b> 方向键移动 · 主键盘或小键盘 1–6 技能</span></p>
+<div class="pad" aria-label="触屏移动"><button data-move="up" aria-label="向上">▲</button><button data-move="left" aria-label="向左">◀</button><button data-move="down" aria-label="向下">▼</button><button data-move="right" aria-label="向右">▶</button></div>
+<div class="skills" aria-label="战斗技能">
+<button data-action="j"><b>J</b>连击</button><button data-action="k"><b>K</b>跳跃</button><button data-action="l"><b>L</b>闪步</button><button data-action="u"><b>U</b>雷波</button><button data-action="i"><b>I</b>十字天雷</button><button data-action="o"><b>O</b>究极</button><button data-action="fly"><b>空格</b>起降</button>
+</div></footer>
+</main>
+<script src="语言.js"></script>
+<script src="素材库/角色/电系/尼奥.js"></script>
+<script src="素材库/角色/火系/伯德.js"></script>
+<script src="章节地图.js"></script>
+<script src="远攻僵尸.js"></script>
+<script src="素材库/角色/阴阳系/阳明.js"></script>
+<script src="素材库/角色/冰系/库拉.js"></script>
+<audio id="home-bgm" src="音乐/首页主题.m4a" loop preload="metadata"></audio>
+<script src="素材库/角色/风系/万迪.js"></script>
+<script src="素材库/角色/土系/岩恒.js"></script>
+<script src="素材库/角色/力系/灭建国.js"></script>
+<script src="首领招式.js"></script>
+<script src="菜单导航.js"></script>
+<script src="游戏.js"></script>
+</body></html>

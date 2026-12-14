@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>“鸡”战僵尸 · 地图与首领</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10131f;color:#ede9dd;font:16px/1.5 "Microsoft YaHei",sans-serif}main{width:min(1080px,95%);margin:30px auto}header,nav,.options{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}a{color:#ffc978}h1{font-size:clamp(24px,5vw,40px);margin:0}nav{margin:18px 0;gap:6px}button{font:inherit;color:inherit;background:#1c2434;border:1px solid #445066;padding:7px 12px;cursor:pointer}button[aria-pressed=true]{background:#f4bb71;color:#211c25;border-color:#f4bb71}.art{display:grid;grid-template-columns:3fr 1fr;background:#1b2334;border:1px solid #425066}canvas{width:100%;height:auto;image-rendering:pixelated;align-self:center}.portrait{display:grid;place-content:center;justify-items:center;padding:10px;background:radial-gradient(ellipse,#354156,#161d2e 75%)}img{width:100%;height:200px;object-fit:contain;image-rendering:pixelated}.options{margin-top:12px;color:#c6c9d0}input{accent-color:#eab379}h2{font-size:17px;margin:4px 0;color:#ffd092}@media(max-width:660px){.art{grid-template-columns:1fr}.portrait{grid-template-columns:120px auto;place-content:center;align-items:center;gap:14px}img{height:110px}}
+.frame canvas{display:block;width:92px;height:92px;background:#121929}.frame{padding:5px;font-size:.82rem}
+body{background:repeating-linear-gradient(0deg,#111d29 0 2px,#14212e 2px 4px);color:#d8e2e9}
+main{padding:clamp(12px,2vw,24px);background:#172333;border:1px solid #38495d;box-shadow:4px 4px #0b1420}
+header{padding-bottom:12px;border-bottom:2px solid #35465b}h1{color:#e7d8b9;text-shadow:2px 2px #0b1420}
+header a,button{border:1px solid #425267;background:#1c2b3c;color:#c4d3df;box-shadow:inset 0 1px #52617655,1px 2px #0b1420}header a{padding:6px 12px;text-decoration:none}
+button[aria-pressed=true]{background:#343337;color:#ffe2a2;border-color:#b39560;box-shadow:inset 0 -3px #d6ab66}
+.art{border:2px solid #0c1521;outline:1px solid #48596c}.portrait{background:repeating-linear-gradient(0deg,#202e40 0 3px,#233245 3px 4px)}
+.options{gap:8px 16px}.frame canvas{background:#142030}
+</style><link rel="stylesheet" href="../../界面.css"><main><header><h1>地图与首领</h1><a href="../../index.html">进入游戏 →</a></header>
+<nav aria-label="选择章节"></nav><div class="art"><canvas width="480" height="260" aria-label="游戏分辨率下的合成预览"></canvas><div class="portrait"><img alt=""><h2></h2></div></div>
+<div class="options"><label>地图位置 <input type="range" min="0" max="1600" value="0"></label><label><input type="checkbox" checked> 在地图中显示首领</label></div>
+<h2 id="ranged-name"></h2>
+<div class="options" id="ranged-frames" aria-label="远攻僵尸动画帧"></div>
+</main>
+<script src="../../语言.js"></script>
+<script src="../../章节地图.js"></script>
+<script src="../../远攻僵尸.js"></script>
+<script>
+const names=['鸡圈农场','城市道路','超市菜场','货运码头','风浪海战','孤岛电厂灯塔'];
+const bosses=['农夫僵尸','交警僵尸','推车僵尸','铁颚僵尸','八爪海怪','巨型灯塔母体'];
+const heights=[124,133.3,145.7,176.7,143.1,244.9];
+const nav=document.querySelector('nav'),ctx=document.querySelector('canvas').getContext('2d'),sprite=document.querySelector('img'),offset=document.querySelector('[type=range]'),show=document.querySelector('[type=checkbox]');
+const rangedKeys=Object.keys(RANGED_ZOMBIES.profiles);
+const frameButtons=['待机','起手','蓄力','出手','收招'].map((name,i)=>{
+ const button=document.createElement('button'),canvas=document.createElement('canvas');
+ button.className='frame';
+ canvas.width=92;canvas.height=92;
+ button.append(canvas,name);document.querySelector('#ranged-frames').append(button);
+ button.onclick=()=>{previewToken++;selectedPose=i;paint();};
+ return {button,canvas};
+});
+const animationButton=document.createElement('button');
+animationButton.textContent='播放远攻动作';document.querySelector('#ranged-frames').append(animationButton);
+let stage=0,selectedPose=-1,previewToken=0;
+animationButton.onclick=()=>{
+ const token=++previewToken;
+ const poses=[0,1,2,3,4,0];
+ const times=[0,160,360,730,870,1070];
+ times.forEach((time,i)=>setTimeout(()=>{
+   if(token!==previewToken)return;
+   selectedPose=poses[i];paint();
+ },time));
+};
+function paintFrames(){
+ const key=rangedKeys[stage];
+ document.querySelector('#ranged-name').textContent=RANGED_ZOMBIES.profiles[key].label;
+ for(const [i,{button,canvas}] of frameButtons.entries()){
+   button.setAttribute('aria-pressed',String(selectedPose===i));
+   const preview=canvas.getContext('2d');preview.clearRect(0,0,92,92);
+   preview.save();preview.translate(43,82);preview.imageSmoothingEnabled=false;
+   RANGED_ZOMBIES.draw(preview,key,i);preview.restore();
+ }
+}
+function paint(){
+ frameButtons.forEach(({button},i)=>button.setAttribute('aria-pressed',String(selectedPose===i)));
+ const x=Number(offset.value);ctx.setTransform(.5,0,0,.5,0,0);ctx.imageSmoothingEnabled=false;
+ CHAPTER_MAPS.draw(ctx,stage,x,960,520,1,false);
+ if(stage===4){ctx.save();ctx.translate(-x,0);for(const deck of CHAPTER_MAPS.seaPlatforms(505,635,190))CHAPTER_MAPS.deck(ctx,deck,x);ctx.restore();}
+ if(selectedPose>=0){
+   ctx.save();ctx.translate(590,416);ctx.scale(-1.43,1.43);
+   RANGED_ZOMBIES.draw(ctx,rangedKeys[stage],selectedPose);ctx.restore();
+ }else if(show.checked&&sprite.complete&&sprite.naturalWidth){const h=heights[stage],w=h*sprite.naturalWidth/sprite.naturalHeight;ctx.drawImage(sprite,590-w/2,416-h,w,h);}
+}
+function select(i){
+ stage=i;offset.max=i===4?3000:1600;selectedPose=-1;previewToken++;paintFrames();offset.value=0;sprite.src='../首领/首领'+(i+1)+'.png';sprite.alt=bosses[i];document.querySelector('h2').textContent=bosses[i];
+ [...nav.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));paint();
+}
+names.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>select(i);nav.append(b);});
+for(const img of CHAPTER_MAPS.maps)img.addEventListener('load',paint);
+window.addEventListener('load',()=>{paintFrames();paint();});
+sprite.onload=paint;offset.oninput=paint;show.onchange=()=>{previewToken++;selectedPose=-1;paint();};
+const chapter=Number(new URLSearchParams(location.search).get('chapter'));
+select(Number.isInteger(chapter)&&chapter>=1&&chapter<=names.length?chapter-1:0);
+</script></html>

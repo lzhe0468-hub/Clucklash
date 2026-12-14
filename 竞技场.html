@@ -1,0 +1,69 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>双人竞技场 · 选择场地</title><style>
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#0b161d;color:#e6ece1;font:16px/1.5 "Microsoft YaHei",sans-serif}button,a{font:inherit;color:#d6e7dc;background:#1d3237;border:1px solid #52686b;padding:.45em .8em;cursor:pointer;text-decoration:none}button:focus-visible,a:focus-visible{outline:2px solid #ffe6a4}#lobby{min-height:100dvh;display:grid;align-content:center;padding:clamp(10px,3vw,44px);background:linear-gradient(#101e26bf,#0a171deb),url("素材库/场景/雨林神庙暮庭.png") center/cover}header{display:flex;align-items:center;justify-content:space-between;max-width:1160px;width:100%;margin:0 auto 2vh}h1{font-size:clamp(20px,3vw,36px);color:#edd59c;margin:0}.lineup{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:2vw;align-items:center;max-width:1160px;margin:auto;width:100%}.player{background:#152730cb;border-top:3px solid #83cbd5;text-align:center;padding:8px}.player:last-child{border-color:#dfb876}.player.active{outline:1px solid #e9c581}.player canvas{display:block;width:100%;image-rendering:pixelated}.player button{width:100%}.center{text-align:center}#tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:12px 0 18px}#tiles button{padding:6px 0;font-size:.85rem}#tiles i{display:block;margin:auto;width:39px;height:39px;background:url("素材库/角色/元素图标.png") var(--offset) 0/273px 39px;image-rendering:pixelated}button:disabled{opacity:.45;cursor:default}#start{background:#e5c58e;color:#1b292e;font-weight:bold}#battle{height:100dvh;display:grid;place-items:center;position:relative}#field{width:min(100vw,184.615dvh);height:auto;image-rendering:pixelated}#back{position:absolute;top:4px;left:50%;transform:translateX(-50%);font-size:12px}small{color:#b3c8cb}@media(max-width:680px){.lineup{grid-template-columns:1fr 1fr}.center{grid-column:1/-1;grid-row:2}.player canvas{max-height:22vh;object-fit:contain}}
+
+.player{
+  --trim:#83cbd5;position:relative;min-width:0;padding:12px;border:2px solid #101a20;
+  background:linear-gradient(#162c34,#101e25) padding-box;
+  box-shadow:inset 2px 2px #afbbb7,inset -2px -2px #37454a,inset 5px 5px #68787a,inset -5px -5px #586766,inset 7px 7px #26373c,inset -7px -7px #26373c,3px 4px #081318;
+}
+.player:last-child{--trim:#dfb876;border-color:#101a20}
+.player::before,.player::after{
+  content:"";position:absolute;left:3px;right:3px;height:9px;pointer-events:none;
+  background:linear-gradient(#26333a,#26333a) 3px 3px/3px 3px,linear-gradient(#26333a,#26333a) right 3px top 3px/3px 3px,linear-gradient(135deg,#cbd0bf,#727f81 60%,#465459) left/18px 9px,linear-gradient(225deg,#cbd0bf,#727f81 60%,#465459) right/18px 9px;background-repeat:no-repeat;
+}
+.player::before{top:3px}.player::after{bottom:3px;transform:scaleY(-1)}
+.player.active{outline:1px solid var(--trim);outline-offset:1px}
+.player button{color:var(--trim);border:0;border-bottom:1px solid #516468;background:#192a30;letter-spacing:.15em}
+.player.active button{box-shadow:inset 4px 0 var(--trim)}
+.player strong{display:block;color:#e3e3cf;border-top:1px solid #34474a;padding-top:4px}
+#tiles{--hex:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:0 2px;max-width:360px;margin:12px auto 18px}
+#tiles button{position:relative;isolation:isolate;clip-path:var(--hex);grid-column:span 2;aspect-ratio: .87;display:grid;align-content:center;justify-items:center;padding:0;border:0;background:#819294;color:#edf0da}
+#tiles button::before{content:"";position:absolute;inset:2px;z-index:-1;clip-path:var(--hex);background:linear-gradient(155deg,#2e4249,#172830 65%)}
+#tiles button:nth-child(n+5){margin-top:-24%}
+#tiles button:nth-child(5){grid-column:2/span 2}
+#tiles button:disabled{background:#48575b;opacity:.65}
+#tiles button:disabled i{filter:grayscale(1)}
+#tiles button:hover:not(:disabled),#tiles button:focus-visible{background:#fff0b7;color:#ffe2a9}
+#tiles button:focus-visible::before{inset:4px}
+@media(min-width:681px) and (max-width:850px){#tiles i{transform:scale(.78);margin:-4px auto}#tiles button{font-size:12px}}
+
+#battle{display:block;height:auto;max-width:1280px;margin:auto;padding:0 clamp(7px,2vw,22px) 12px}
+.arena-stage{position:relative;width:min(100%,calc((100dvh - 133px)*1.846));min-width:min(100%,460px);margin:12px auto 8px}
+#field{display:block;width:100%;aspect-ratio:24/13;border:1px solid #4a5d69}
+.duel-bars{display:grid;grid-template-columns:1fr 1fr;gap:2%;width:100%;margin-top:6px}
+.duel-bar{--accent:#83cbd5;min-width:0;border-top:2px solid var(--accent);background:#172831;padding:4px 6px;color:#d8e4df;font-size:12px}
+.duel-bar:last-child{--accent:#dfb876;text-align:right}
+.duel-bar strong{color:var(--accent)}.duel-keys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
+.duel-key{position:relative;display:grid;text-align:center;background:#20323b;padding:1px 0 4px;font-size:11px;line-height:1.35}
+.duel-key b{color:var(--accent)}.duel-key i{position:absolute;bottom:0;left:0;height:2px;width:100%;background:var(--accent);transform-origin:left}
+.duel-key small{font-size:10px;color:#d0daca}.duel-bar .combo-tip{font-size:10px;margin-left:5px}
+@media(max-width:720px){.duel-keys{grid-template-columns:repeat(3,1fr)}.arena-stage{width:100%}.duel-bar{padding:3px}.combo-tip{display:block}}
+#lobby[data-map=street]{background:linear-gradient(#0b14297a,#0c1329bc),url("素材库/场景/霓虹街区.png") center/cover}
+#lobby[data-map=farm]{background:linear-gradient(#1e16358a,#151529d6),url("素材库/场景/麦穗农场.png") center/cover}
+.venue button[data-map=farm]{background-image:linear-gradient(transparent,#060d1af5),url("素材库/场景/麦穗农场.png")}
+#lobby[data-map=bay]{background:linear-gradient(#09162c8c,#091329d6),url("素材库/场景/月潮海湾.png") center/cover}
+.venue button[data-map=bay]{background-image:linear-gradient(transparent,#060d1af5),url("素材库/场景/月潮海湾.png")}
+#lobby[data-map=bay] .drop-hint,#lobby:not([data-map=bay]) .bay-hint{display:none}
+.bay-hint{display:block;font-size:13px;color:#ffe4a2;margin-bottom:10px}
+.venue{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:0 auto 14px;max-width:360px}
+.venue button{font-weight:bold;font-size:clamp(12px,1.4vw,16px);padding:32px 0 5px;border:2px solid #657186;background:linear-gradient(transparent,#060d1af5),url("素材库/场景/雨林神庙暮庭.png") center 48%/cover;text-shadow:1px 2px #060913}
+.venue button[data-map=street]{background-image:linear-gradient(transparent,#060d1af5),url("素材库/场景/霓虹街区.png")}
+.venue button[aria-pressed=true]{border-color:#ffdb89;color:#ffdf94}
+.venue button[aria-pressed=true]::before{content:"◆ ";font-size:10px}
+#lobby[data-map=street] .player{background-color:#131d33}
+#lobby[data-map=street] small{color:#d1ddf4}
+</style><link rel="stylesheet" href="界面.css"><main id="lobby"><header><h1>双人竞技场 · 选角与场地</h1><a href="index.html">返回首页</a></header><div class="lineup"><section class="player"><button id="p1">玩家一</button><canvas width="250" height="225"></canvas><strong></strong></section><section class="center"><b id="turn"></b><div id="tiles"></div><div class="venue" role="group" aria-label="选择场地">
+<button data-map="temple" aria-pressed="true">雨林神庙</button>
+<button data-map="street" aria-pressed="false">霓虹街区</button>
+<button data-map="farm" aria-pressed="false" title="打碎滚动木桶，争夺血包或能量">麦穗农场</button>
+<button data-map="bay" aria-pressed="false">月潮海湾</button>
+</div><b class="bay-hint">连续甲板 · 前后走位躲避攻击</b><button id="start"   disabled>开始战斗</button><p><small>P1　A/D 左右 · W/S 前后 · K 跳跃<br>J/U 攻击 · L 闪步 · I 元素技 · O 究极<br>P2　←/→ 左右 · ↑/↓ 前后 · 2 跳跃<br>1/4 攻击 · 3 闪步 · 5 元素技 · 6 究极<br>尼奥、阳明、岩恒、灭建国可双击左右接普攻<br>岩恒按住 L / 3 格挡，进化后接普攻反击<br>库拉及进化后的绯羽、万迪可闪步接普攻</small></p></section><section class="player"><button id="p2">玩家二</button><canvas width="250" height="225"></canvas><strong></strong></section></div></main><main id="battle" hidden><div class="arena-stage"><canvas id="field" width="960" height="520"></canvas><button id="back">返回选角</button><div class="duel-bars" id="duel-bars"></div></div></main><script src="语言.js"></script>
+<script src="素材库/角色/电系/尼奥.js"></script>
+<script src="素材库/角色/火系/伯德.js"></script>
+<script src="素材库/角色/阴阳系/阳明.js"></script>
+<script src="素材库/角色/冰系/库拉.js"></script>
+<audio id="battle-bgm" src="音乐/双人竞技主题.m4a" loop preload="metadata"></audio>
+<script src="素材库/角色/风系/万迪.js"></script>
+<script src="素材库/角色/土系/岩恒.js"></script>
+<script src="素材库/角色/力系/灭建国.js"></script>
+<script src="菜单导航.js"></script><script src="竞技场.js"></script></html>
